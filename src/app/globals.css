@@ -1,0 +1,77 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --emerald: #10B981;
+  --teal: #0EA5E9;
+  --orange: #F59E0B;
+  --red: #EF4444;
+  --bg-dark: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
+
+.dark {
+  --bg-dark: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.6);
+}
+
+.light {
+  --bg-dark: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.8);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-900 text-slate-100 antialiased;
+}
+
+body.light-mode {
+  @apply bg-slate-50 text-slate-900;
+}
+
+/* Glassmorphism */
+.glass {
+  @apply backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-glass-dark;
+}
+
+.light-mode .glass {
+  @apply bg-white/80 border-slate-200/60 shadow-glass;
+}
+
+/* Risk glow for high-risk regions */
+.risk-glow-high {
+  animation: riskGlow 2s ease-in-out infinite;
+}
+
+@keyframes riskGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5)); }
+  50% { filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.8)); }
+}
+
+/* Leaflet map overrides for dark theme */
+.leaflet-container {
+  @apply bg-slate-800 rounded-2xl font-sans;
+}
+
+.leaflet-popup-content-wrapper {
+  @apply bg-slate-800/95 backdrop-blur border border-white/10 rounded-xl text-slate-100;
+}
+
+.leaflet-popup-tip {
+  @apply bg-slate-800;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
