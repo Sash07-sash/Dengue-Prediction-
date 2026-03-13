@@ -1,0 +1,32 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dengue Hotspot Risk Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+      header { background:#187bcd; color:white; padding:12px; text-align:center; }
+      #map { height: calc(100vh - 120px); }
+      .controls { padding: 10px; display:flex; gap:10px; align-items:center; justify-content:center; background:#f4f4f4; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Dengue Weekly Risk Map — Coimbatore (Prototype)</h1>
+    </header>
+    <div class="controls">
+      <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" required />
+        <button type="submit">Upload CSV & Recompute</button>
+      </form>
+      <a href="/api/risks" target="_blank">Download JSON risk scores</a>
+    </div>
+
+    <div id="map">
+      <!-- folium map will be injected here -->
+      {{ folium_map | safe }}
+    </div>
+  </body>
+</html>

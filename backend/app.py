@@ -1,116 +1,163 @@
 """
-Flask API for Dengue Risk – connect your ML model in model_loader.py.
-Frontend expects: GET /historical, /future, /geojson and optional /download/historical, /download/future.
+Flask API for Dengue Risk – backed by your trained Random Forest model
+and CSVs from the `Sash/Dengue` project.
+
+Frontend expects:
+- GET /historical
+- GET /future
+- GET /geojson
+- GET /download/historical
+- GET /download/future
 """
 
-import csv
 import io
-from flask import Flask, jsonify, send_file
+import json
+import os
+
+import pandas as pd
+from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 
-from model_loader import load_model, get_model, predict_risk, REGIONS, RISK_LABELS
+from model_loader import load_model, get_model, predict_risk, RISK_LABELS
+from sms_alerts import send_alert_sms
 
 app = Flask(__name__)
 CORS(app)
 
-
-def _record(region: str, rainfall_mm: float, humidity: float, temperature_c: float,
-            population_density: float, sanitation_score: float, risk: int) -> dict:
-    return {
-        "region": region,
-        "rainfall_mm": round(rainfall_mm, 1),
-        "humidity": round(humidity, 1),
-        "temperature_c": round(temperature_c, 1),
-        "population_density": round(population_density, 1),
-        "sanitation_score": round(sanitation_score, 1),
-        "predicted_risk": risk,
-        "predicted_risk_label": RISK_LABELS[risk],
-    }
+BASE_DIR = os.path.dirname(__file__)
+SASH_DENGUE_DIR = os.path.join(BASE_DIR, "..", "Sash", "Dengue")
+HISTORICAL_CSV = os.path.join(SASH_DENGUE_DIR, "data", "syn_zone_with_predictions.csv")
+FUTURE_CSV = os.path.join(SASH_DENGUE_DIR, "data", "future_predictions.csv")
+GEOJSON_PATH = os.path.join(SASH_DENGUE_DIR, "static", "geo", "coimbatore_regions.geojson")
 
 
-def _get_input_records(source: str) -> list[dict]:
+def _historical_records() -> list[dict]:
     """
-    Get feature records for prediction. Replace this with your real data source:
-    - Read from CSV/DB for historical, or
-    - Use same + future dates for forecast.
+    Load historical records from syn_zone_with_predictions.csv and shape them
+    into the JSON format expected by the frontend.
     """
-    # Placeholder: minimal fake rows so you can test the API; replace with your data.
-    import random
-    random.seed(42)
-    records = []
-    for i, region in enumerate(REGIONS):
-        records.append({
-            "region": region,
-            "rainfall_mm": 20 + random.random() * 160,
-            "humidity": 60 + random.random() * 35,
-            "temperature_c": 26 + random.random() * 8,
-            "population_density": 2000 + random.random() * 10000,
-            "sanitation_score": 40 + random.random() * 55,
-        })
+    if not os.path.exists(HISTORICAL_CSV):
+        return []
+
+    df = pd.read_csv(HISTORICAL_CSV)
+    records: list[dict] = []
+    for row in df.to_dict(orient="records"):
+        risk = int(row.get("predicted_risk", 0) or 0)
+        risk = max(0, min(2, risk))
+        rec = {
+            "region": row.get("region") or row.get("zone"),
+            "rainfall_mm": float(row.get("rainfall_mm", 0) or 0),
+            "humidity": float(row.get("humidity", 0) or 0),
+            "temperature_c": float(row.get("temperature_c", 0) or 0),
+            "population_density": float(row.get("population_density", 0) or 0),
+            "sanitation_score": float(row.get("sanitation_score", 0) or 0),
+            "predicted_risk": risk,
+            "predicted_risk_label": RISK_LABELS[risk],
+            # extra fields the frontend may choose to use later
+            "latitude": row.get("latitude"),
+            "longitude": row.get("longitude"),
+            "week_start": row.get("week_start"),
+            "week_end": row.get("week_end"),
+            "dengue_cases": row.get("dengue_cases"),
+            "risk_label": row.get("risk_label"),
+        }
+        records.append(rec)
     return records
 
 
-def _records_to_api(records: list[dict], risk_classes: list[int]) -> list[dict]:
-    out = []
-    for r, risk in zip(records, risk_classes):
-        risk = max(0, min(2, int(risk)))
-        out.append(_record(
-            r["region"],
-            r["rainfall_mm"],
-            r["humidity"],
-            r["temperature_c"],
-            r["population_density"],
-            r["sanitation_score"],
-            risk,
-        ))
-    return out
+def _future_records() -> list[dict]:
+    """
+    Load future prediction records from future_predictions.csv if available.
+    This file is produced by Sash/Dengue/predict_future.py.
+    """
+    if not os.path.exists(FUTURE_CSV):
+        return []
+
+    df = pd.read_csv(FUTURE_CSV)
+    records: list[dict] = []
+    for row in df.to_dict(orient="records"):
+        risk = int(row.get("predicted_risk", 0) or 0)
+        risk = max(0, min(2, risk))
+        label = row.get("predicted_risk_label") or RISK_LABELS[risk]
+        rec = {
+            "region": row.get("region") or row.get("zone"),
+            "rainfall_mm": float(row.get("rainfall_mm", 0) or 0),
+            "humidity": float(row.get("humidity", 0) or 0),
+            "temperature_c": float(row.get("temperature_c", 0) or 0),
+            "population_density": float(row.get("population_density", 0) or 0),
+            "sanitation_score": float(row.get("sanitation_score", 0) or 0),
+            "predicted_risk": risk,
+            "predicted_risk_label": label,
+            "latitude": row.get("latitude"),
+            "longitude": row.get("longitude"),
+            "week_start": row.get("week_start"),
+            "week_end": row.get("week_end"),
+        }
+        records.append(rec)
+    return records
 
 
 @app.route("/historical")
 def historical():
-    """Historical risk data – use your past data + model predictions."""
-    records = _get_input_records("historical")
-    risks = predict_risk(records)
-    return jsonify(_records_to_api(records, risks))
+    """
+    Historical risk data – directly backed by syn_zone_with_predictions.csv.
+    """
+    records = _historical_records()
+    return jsonify(records)
 
 
 @app.route("/future")
 def future():
-    """Forecast risk data – use your future/forecast inputs + model."""
-    records = _get_input_records("future")
-    risks = predict_risk(records)
-    return jsonify(_records_to_api(records, risks))
+    """
+    Future/forecast risk data – backed by future_predictions.csv.
+    """
+    records = _future_records()
+    return jsonify(records)
 
 
 @app.route("/geojson")
 def geojson():
-    """GeoJSON for map. Uses /historical risk per region; replace with your boundaries."""
-    records = _get_input_records("historical")
-    risks = predict_risk(records)
-    risk_by_region = {r["region"]: risks[i] for i, r in enumerate(records)}
+    """
+    GeoJSON for map, using coimbatore_regions.geojson and average risk
+    per region from the historical dataset.
+    """
+    if not os.path.exists(GEOJSON_PATH):
+        # Fallback: empty feature collection
+        return jsonify({"type": "FeatureCollection", "features": []})
 
-    features = []
-    for i, name in enumerate(REGIONS):
-        risk = risk_by_region.get(name, 0)
-        features.append({
-            "type": "Feature",
-            "properties": {
-                "name": name,
-                "risk": risk,
-                "risk_label": RISK_LABELS[risk],
-            },
-            "geometry": {
-                "type": "Polygon",
-                "coordinates": [[
-                    [77.0 + i * 0.02, 11.0],
-                    [77.02 + i * 0.02, 11.0],
-                    [77.02 + i * 0.02, 11.02],
-                    [77.0 + i * 0.02, 11.02],
-                    [77.0 + i * 0.02, 11.0],
-                ]],
-            },
-        })
-    return jsonify({"type": "FeatureCollection", "features": features})
+    if not os.path.exists(HISTORICAL_CSV):
+        with open(GEOJSON_PATH, "r", encoding="utf-8") as f:
+            gj = json.load(f)
+        return jsonify(gj)
+
+    df = pd.read_csv(HISTORICAL_CSV)
+    if "predicted_risk" in df.columns and "region" in df.columns:
+        grouped = (
+            df.groupby("region")["predicted_risk"]
+            .mean()
+            .round()
+            .astype(int)
+            .to_dict()
+        )
+    else:
+        grouped = {}
+
+    with open(GEOJSON_PATH, "r", encoding="utf-8") as f:
+        gj = json.load(f)
+
+    for feature in gj.get("features", []):
+        props = feature.get("properties", {})
+        region_name = props.get("region") or props.get("name")
+        if not region_name:
+            continue
+        risk = int(grouped.get(region_name, 0))
+        risk = max(0, min(2, risk))
+        props["name"] = region_name
+        props["risk"] = risk
+        props["risk_label"] = RISK_LABELS[risk]
+        feature["properties"] = props
+
+    return jsonify(gj)
 
 
 def _csv_response(records: list[dict], filename: str):
@@ -128,18 +175,47 @@ def _csv_response(records: list[dict], filename: str):
 
 @app.route("/download/historical")
 def download_historical():
-    records = _get_input_records("historical")
-    risks = predict_risk(records)
-    api_records = _records_to_api(records, risks)
-    return _csv_response(api_records, "historical.csv")
+    records = _historical_records()
+    return _csv_response(records, "historical.csv")
 
 
 @app.route("/download/future")
 def download_future():
-    records = _get_input_records("future")
-    risks = predict_risk(records)
-    api_records = _records_to_api(records, risks)
-    return _csv_response(api_records, "future.csv")
+    records = _future_records()
+    return _csv_response(records, "future.csv")
+
+
+@app.route("/alerts/sms", methods=["POST"])
+def alerts_sms():
+    """
+    Send an SMS alert about high risk.
+
+    Expected JSON body:
+    {
+      "phone": "+91XXXXXXXXXX",
+      "message": "High dengue risk in ...",   # optional; server can generate default
+      "region": "Gandhipuram",               # optional
+      "risk_label": "High"                   # optional
+    }
+    """
+    body = request.get_json(silent=True) or {}
+    phone = (body.get("phone") or "").strip()
+    custom_message = (body.get("message") or "").strip()
+    region = (body.get("region") or "").strip()
+    risk_label = (body.get("risk_label") or "High").strip()
+
+    if not phone:
+        return jsonify({"ok": False, "error": "Phone number is required"}), 400
+
+    if custom_message:
+        msg = custom_message
+    else:
+        target = region or "your area"
+        msg = f"[Dengue AI] {risk_label} dengue risk detected in {target}. Please coordinate field inspection and source reduction immediately."
+
+    result = send_alert_sms(phone, msg)
+    status = 200 if result.get("ok") else 500
+    return jsonify(result), status
 
 
 if __name__ == "__main__":

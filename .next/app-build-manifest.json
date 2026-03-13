@@ -1,57 +1,35 @@
 {
   "pages": {
-    "/_not-found/page": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/chunks/app/_not-found/page-cfa5602745551d52.js"
+    "/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/page.js"
     ],
     "/layout": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/css/bc8e38a79750a130.css",
-      "static/chunks/313-5187976f6eb610e3.js",
-      "static/chunks/607-2205998ed5d62559.js",
-      "static/chunks/app/layout-67b2af7f9869310b.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/layout.css",
+      "static/chunks/app/layout.js"
     ],
     "/dashboard/page": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/chunks/313-5187976f6eb610e3.js",
-      "static/chunks/961-61f5e73c4688bdc0.js",
-      "static/chunks/37-c65e2a5040ed4b77.js",
-      "static/chunks/app/dashboard/page-39e35ab2c94f151d.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/dashboard/page.js"
     ],
     "/forecast/page": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/chunks/313-5187976f6eb610e3.js",
-      "static/chunks/37-c65e2a5040ed4b77.js",
-      "static/chunks/app/forecast/page-c81b6633999de562.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/forecast/page.js"
     ],
     "/model/page": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/chunks/313-5187976f6eb610e3.js",
-      "static/chunks/app/model/page-acb2981e8484d52c.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/model/page.js"
     ],
-    "/page": [
-      "static/chunks/webpack-70b86aaf8d0c4e12.js",
-      "static/chunks/fd9d1056-12bf5ae46b454cac.js",
-      "static/chunks/117-2741379626294763.js",
-      "static/chunks/main-app-da9a25a5828465dd.js",
-      "static/chunks/313-5187976f6eb610e3.js",
-      "static/chunks/607-2205998ed5d62559.js",
-      "static/chunks/app/page-1db9539de6552736.js"
+    "/_not-found/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/_not-found/page.js"
     ]
   }
 }

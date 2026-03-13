@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST='{"components\\\\ChoroplethMap.tsx -> ./ChoroplethMapInner":{"id":8022,"files":["static/chunks/d0deef33.414f5e0355024f0b.js","static/chunks/22.1b90bccea6e12bc6.js"]}}';
+self.__REACT_LOADABLE_MANIFEST="{\"components\\\\ChoroplethMap.tsx -> ./ChoroplethMapInner\":{\"id\":\"components\\\\ChoroplethMap.tsx -> ./ChoroplethMapInner\",\"files\":[\"static/chunks/_app-pages-browser_src_components_ChoroplethMapInner_tsx.js\"]}}"

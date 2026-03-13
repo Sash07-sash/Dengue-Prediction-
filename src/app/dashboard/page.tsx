@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   PieChart,
@@ -16,7 +16,7 @@ import {
   Line,
   Legend,
 } from "recharts";
-import { MapPin, Shield, AlertTriangle, AlertCircle } from "lucide-react";
+import { MapPin, Shield, AlertTriangle, AlertCircle, Send } from "lucide-react";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorState from "@/components/ErrorState";
@@ -30,6 +30,9 @@ const RISK_COLORS = ["#10B981", "#F59E0B", "#EF4444"];
 export default function DashboardPage() {
   const { data, loading, error, refetch } = useHistorical();
   const { data: geojson } = useGeoJson(data);
+  const [phone, setPhone] = useState("");
+  const [sending, setSending] = useState(false);
+  const [smsStatus, setSmsStatus] = useState<string | null>(null);
 
   const kpis = useMemo(() => {
     if (!data) return { total: 0, low: 0, medium: 0, high: 0 };
@@ -69,6 +72,38 @@ export default function DashboardPage() {
       humidity: r.humidity,
     }));
   }, [data]);
+
+  const handleSendSms = async () => {
+    if (!phone.trim()) {
+      setSmsStatus("Enter a phone number.");
+      return;
+    }
+    const highRegion =
+      data?.find((r) => r.predicted_risk === 2)?.region || "selected high‑risk areas";
+    setSending(true);
+    setSmsStatus(null);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ""}/alerts/sms`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone,
+          region: highRegion,
+          risk_label: "High",
+        }),
+      });
+      const json = await res.json();
+      if (json.ok) {
+        setSmsStatus(json.mock ? "Mock SMS sent (no real SMS)." : "Alert SMS sent.");
+      } else {
+        setSmsStatus(json.error || "Failed to send SMS.");
+      }
+    } catch (e) {
+      setSmsStatus("Failed to send SMS.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   if (loading && !data) {
     return (
@@ -239,13 +274,41 @@ export default function DashboardPage() {
           <ChoroplethMap geojson={geojson ?? null} highRiskGlow={false} />
         </motion.section>
 
-        {/* Table */}
+        {/* Table + SMS */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
+          className="grid gap-6 lg:grid-cols-[minmax(0,3fr),minmax(0,2fr)]"
         >
           <DataTable data={data ?? []} title="Zone Data" downloadEndpoint="historical" />
+          <div className="glass p-6 rounded-2xl flex flex-col gap-3">
+            <h3 className="text-lg font-semibold text-white mb-1">Send risk alert SMS</h3>
+            <p className="text-sm text-slate-400">
+              Enter a mobile number to receive a concise high‑risk notification.
+            </p>
+            <input
+              type="tel"
+              placeholder="+91XXXXXXXXXX"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              onClick={handleSendSms}
+              disabled={sending}
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <Send className="h-4 w-4" />
+              {sending ? "Sending..." : "Send alert SMS"}
+            </button>
+            {smsStatus && (
+              <p className="mt-1 text-xs text-slate-400" aria-live="polite">
+                {smsStatus}
+              </p>
+            )}
+          </div>
         </motion.section>
       </div>
     </div>

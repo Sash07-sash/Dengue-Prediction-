@@ -44,6 +44,15 @@ body.light-mode {
   @apply bg-white/80 border-slate-200/60 shadow-glass;
 }
 
+/* Elevated card style for light, clinical dashboards */
+.card-elevated {
+  @apply rounded-3xl bg-white border border-slate-200 shadow-sm;
+}
+
+.card-elevated-soft {
+  @apply rounded-3xl bg-slate-50 border border-slate-200/80;
+}
+
 /* Risk glow for high-risk regions */
 .risk-glow-high {
   animation: riskGlow 2s ease-in-out infinite;

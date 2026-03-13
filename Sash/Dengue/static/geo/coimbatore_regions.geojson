@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "region": "Annur" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.05, 11.25], [77.10, 11.25], [77.10, 11.15], [77.05, 11.15], [77.05, 11.25]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Peelamedu" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.95, 11.05], [77.00, 11.05], [77.00, 10.98], [76.95, 10.98], [76.95, 11.05]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Gandhipuram" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.93, 11.03], [76.96, 11.03], [76.96, 11.00], [76.93, 11.00], [76.93, 11.03]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Ganapathy" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.98, 11.02], [77.01, 11.02], [77.01, 10.99], [76.98, 10.99], [76.98, 11.02]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Kinathukadavu" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.98, 10.88], [77.02, 10.88], [77.02, 10.85], [76.98, 10.85], [76.98, 10.88]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Mettupalayam" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.94, 11.30], [76.98, 11.30], [76.98, 11.27], [76.94, 11.27], [76.94, 11.30]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Perur" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.88, 11.02], [76.91, 11.02], [76.91, 10.99], [76.88, 10.99], [76.88, 11.02]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Podanur" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.90, 10.97], [76.94, 10.97], [76.94, 10.94], [76.90, 10.94], [76.90, 10.97]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "RS Puram" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.95, 11.01], [76.98, 11.01], [76.98, 10.99], [76.95, 10.99], [76.95, 11.01]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Saibaba Colony" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[76.96, 11.00], [76.99, 11.00], [76.99, 10.97], [76.96, 10.97], [76.96, 11.00]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Saravanampatti" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.00, 11.06], [77.04, 11.06], [77.04, 11.03], [77.00, 11.03], [77.00, 11.06]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "region": "Singanallur" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.02, 11.00], [77.05, 11.00], [77.05, 10.97], [77.02, 10.97], [77.02, 11.00]]]
+      }
+    }
+  ]
+}

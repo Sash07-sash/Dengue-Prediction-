@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import ParticlesBackground from "@/components/ParticlesBackground";
 import AnimatedCounter from "@/components/AnimatedCounter";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const container = {
   hidden: { opacity: 0 },
@@ -32,72 +33,151 @@ const item = {
 };
 
 export default function HomePage() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+
   return (
-    <div>
+    <div className={isLight ? "bg-slate-50 text-slate-900" : "bg-slate-950 text-slate-100"}>
       {/* Hero */}
-      <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-4 overflow-hidden">
+      <section className="relative min-h-[90vh] flex items-center justify-center px-4 overflow-hidden">
         <ParticlesBackground />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/80 to-slate-900" />
-        <motion.div
-          className="relative z-10 max-w-4xl mx-auto text-center"
-          initial="hidden"
-          animate="show"
-          variants={container}
-        >
-          <motion.h1
-            variants={item}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-tight"
-          >
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 bg-clip-text text-transparent">
-              AI-Based Dengue Risk
-            </span>
-            <br />
-            <span className="text-slate-100">Intelligence System</span>
-          </motion.h1>
-          <motion.p
-            variants={item}
-            className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto"
-          >
-            Early outbreak detection and risk analytics for Coimbatore. Machine learning–driven
-            predictions to support public health decisions.
-          </motion.p>
-          <motion.div variants={item} className="mt-10">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold shadow-glow transition-all hover:scale-105"
-            >
-              Explore Live Dashboard
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-          </motion.div>
+        <div
+          className={
+            "pointer-events-none absolute inset-0" +
+            (isLight
+              ? " bg-gradient-to-b from-sky-50 via-emerald-50/80 to-slate-50"
+              : " bg-gradient-to-b from-slate-900/60 via-slate-950 to-slate-950")
+          }
+        />
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-10 md:flex-row md:items-stretch">
           <motion.div
-            variants={item}
-            className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8"
+            className="flex-1 text-center md:text-left"
+            initial="hidden"
+            animate="show"
+            variants={container}
           >
-            <div className="glass p-6 rounded-2xl text-center">
-              <p className="text-3xl font-bold text-emerald-400">
-                <AnimatedCounter value={15} />
-              </p>
-              <p className="text-slate-400 text-sm mt-1">Zones Analyzed</p>
-            </div>
-            <div className="glass p-6 rounded-2xl text-center">
-              <p className="text-3xl font-bold text-teal-400">
-                <AnimatedCounter value={94} suffix="%" />
-              </p>
-              <p className="text-slate-400 text-sm mt-1">Model Accuracy</p>
-            </div>
-            <div className="glass p-6 rounded-2xl text-center">
-              <p className="text-3xl font-bold text-orange-400">
-                <AnimatedCounter value={24} />
-              </p>
-              <p className="text-slate-400 text-sm mt-1">Risk Alerts (30d)</p>
+            <motion.h1
+              variants={item}
+              className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight"
+            >
+              <span className="bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 bg-clip-text text-transparent">
+                Dengue Risk Intelligence
+              </span>
+              <br />
+              <span className={isLight ? "text-slate-900" : "text-slate-100"}>
+                for Coimbatore City
+              </span>
+            </motion.h1>
+            <motion.p
+              variants={item}
+              className={
+                "mt-6 text-base sm:text-lg max-w-xl" +
+                (isLight ? " text-slate-600" : " text-slate-400")
+              }
+            >
+              Professional-grade dashboard powered by your Random Forest model: weekly dengue risk
+              scores, hotspot detection and forward-looking forecasts in one place.
+            </motion.p>
+            <motion.div
+              variants={item}
+              className="mt-8 flex flex-col sm:flex-row gap-4 sm:items-center"
+            >
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-7 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-500/40 hover:bg-emerald-400 hover:shadow-lg hover:shadow-emerald-400/40 transition"
+              >
+                Open Live Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/forecast"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border px-7 py-3 text-sm font-semibold transition hover:bg-slate-100 hover:text-slate-900 border-emerald-200 text-emerald-700"
+              >
+                View Future Forecast
+              </Link>
+            </motion.div>
+            <motion.div
+              variants={item}
+              className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3"
+            >
+              <div className="glass p-5 rounded-2xl text-left">
+                <p className="text-xs uppercase tracking-wide text-slate-400">Zones analysed</p>
+                <p className="mt-1 text-3xl font-semibold text-emerald-500">
+                  <AnimatedCounter value={60} />
+                </p>
+                <p className="mt-1 text-xs text-slate-400">Across Coimbatore region polygons</p>
+              </div>
+              <div className="glass p-5 rounded-2xl text-left">
+                <p className="text-xs uppercase tracking-wide text-slate-400">Model accuracy</p>
+                <p className="mt-1 text-3xl font-semibold text-teal-500">
+                  <AnimatedCounter value={93} suffix="%" />
+                </p>
+                <p className="mt-1 text-xs text-slate-400">Random Forest on synthetic dataset</p>
+              </div>
+              <div className="glass p-5 rounded-2xl text-left">
+                <p className="text-xs uppercase tracking-wide text-slate-400">High‑risk weeks</p>
+                <p className="mt-1 text-3xl font-semibold text-orange-500">
+                  <AnimatedCounter value={24} />
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Flagged for proactive mosquito control
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="flex-1"
+          >
+            <div className="relative h-[320px] w-full rounded-3xl border border-emerald-100/70 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 shadow-xl overflow-hidden">
+              <div className="absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_0_0,#22c55e40,transparent_55%),radial-gradient(circle_at_100%_100%,#0ea5e940,transparent_55%)]" />
+              <div className="relative z-10 h-full w-full p-5 flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs text-slate-300">
+                    <Activity className="h-4 w-4 text-emerald-400" />
+                    <span>Live risk snapshot</span>
+                  </div>
+                  <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-medium text-emerald-300">
+                    Powered by RF model
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-3 text-xs text-slate-200">
+                  <div className="rounded-2xl bg-slate-900/70 p-3">
+                    <p className="text-[11px] text-slate-400">High‑risk zones</p>
+                    <p className="mt-1 text-xl font-semibold text-red-400">8</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Immediate attention</p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-900/70 p-3">
+                    <p className="text-[11px] text-slate-400">Medium‑risk</p>
+                    <p className="mt-1 text-xl font-semibold text-amber-300">21</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Monitoring</p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-900/70 p-3">
+                    <p className="text-[11px] text-slate-400">Low‑risk</p>
+                    <p className="mt-1 text-xl font-semibold text-emerald-300">31</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Stable</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex-1 rounded-2xl bg-slate-900/70 border border-white/5 flex items-center justify-center text-[11px] text-slate-400">
+                  <span>Preview of dashboard map & charts</span>
+                </div>
+              </div>
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* About */}
-      <section id="about" className="py-24 px-4 bg-slate-900/50">
+      <section
+        id="about"
+        className={
+          "py-20 px-4 border-t" +
+          (isLight ? " border-slate-100 bg-white" : " border-slate-800 bg-slate-900/60")
+        }
+      >
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -113,7 +193,8 @@ export default function HomePage() {
             viewport={{ once: true }}
             className="text-slate-400 text-center max-w-2xl mx-auto mb-16"
           >
-            Dengue is a major public health concern in urban regions. Early prediction saves lives.
+            Dengue is a major public health concern in urban regions. Early prediction moves
+            interventions from reactive hospital care to proactive mosquito control.
           </motion.p>
           <div className="grid md:grid-cols-3 gap-8">
             {[

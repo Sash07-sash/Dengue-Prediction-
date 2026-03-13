@@ -1,51 +1,91 @@
 """
-Plug your dengue prediction model here.
-- load_model(): load your trained model (e.g. from .pkl, .joblib, or .h5).
-- predict_risk(features): return risk level 0=Low, 1=Medium, 2=High per record.
+Model loader and inference helpers.
+
+This module plugs the trained Random Forest model from the `Sash/Dengue`
+project into the Flask backend used by the Next.js dashboard.
 """
 
-from typing import Any
+from typing import Any, List
+import os
 
-# Example: REGIONS list – replace with your actual region names (e.g. from CSV/GeoJSON).
+import joblib
+import pandas as pd
+
+# Paths relative to this backend folder
+BASE_DIR = os.path.dirname(__file__)
+SASH_DENGUE_DIR = os.path.join(BASE_DIR, "..", "Sash", "Dengue")
+MODEL_PATH = os.path.join(SASH_DENGUE_DIR, "models", "rf_model.joblib")
+
+# Kept for convenience; the actual set of regions comes from the CSV/GeoJSON
 REGIONS = [
-    "RS Puram", "Gandhipuram", "Saibaba Colony", "Peelamedu", "Sitra",
-    "Avinashi Road", "Trichy Road", "Mettupalayam Road", "Kovaipudur", "Saravanampatti",
-    "Vadavalli", "Thudiyalur", "Singanallur", "Kuniyamuthur", "Ukadam",
+    "Annur",
+    "Peelamedu",
+    "Gandhipuram",
+    "Ganapathy",
+    "Kinathukadavu",
+    "Mettupalayam",
+    "Perur",
+    "Podanur",
+    "RS Puram",
+    "Saibaba Colony",
 ]
 
 RISK_LABELS = ("Low", "Medium", "High")
 
 _model: Any = None
+_features: List[str] = []
 
 
 def load_model():
-    """Load your trained model from disk. Called once at app startup."""
-    global _model
-    # TODO: Replace with your actual model loading, e.g.:
-    # import joblib
-    # _model = joblib.load("path/to/your_dengue_model.pkl")
-    _model = None
+    """Load the trained Random Forest model from the Sash project."""
+    global _model, _features
+
+    if not os.path.exists(MODEL_PATH):
+        # Model not trained yet – callers should handle this case.
+        _model = None
+        _features = []
+        return _model
+
+    data = joblib.load(MODEL_PATH)
+    if isinstance(data, dict) and "model" in data:
+        _model = data["model"]
+        _features = list(data.get("features", []))
+    else:
+        # Backwards‑compatible: file might contain the bare model
+        _model = data
+        _features = [
+            "rainfall_mm",
+            "humidity",
+            "temperature_c",
+            "population_density",
+            "sanitation_score",
+        ]
     return _model
 
 
 def get_model():
-    """Return the loaded model (or None if not using a model yet)."""
+    """Return the loaded model (or None if not available)."""
     return _model
 
 
 def predict_risk(records: list[dict]) -> list[int]:
     """
-    Run your ML model on a list of feature dicts; return list of risk classes.
-    Each record has at least: rainfall_mm, humidity, temperature_c, population_density, sanitation_score.
-    Return one of 0 (Low), 1 (Medium), 2 (High) per record.
+    Run the Random Forest model on a list of feature dicts.
+
+    Each record should contain at least the feature columns the model expects
+    (from `_features`). Returns a list of integer classes:
+    0 = Low, 1 = Medium, 2 = High.
     """
+    if not records:
+        return []
+
     if _model is None:
-        # Fallback: simple rule-based (replace with your model inference)
-        out = []
+        # Fallback heuristic if the model has not been trained/loaded yet.
+        out: list[int] = []
         for r in records:
-            rf = r.get("rainfall_mm", 0)
-            hum = r.get("humidity", 0)
-            san = r.get("sanitation_score", 100)
+            rf = float(r.get("rainfall_mm", 0) or 0)
+            hum = float(r.get("humidity", 0) or 0)
+            san = float(r.get("sanitation_score", 100) or 100)
             if rf > 120 and hum > 80 and san < 60:
                 out.append(2)
             elif rf > 80 or hum > 85:
@@ -54,9 +94,16 @@ def predict_risk(records: list[dict]) -> list[int]:
                 out.append(0)
         return out
 
-    # TODO: Use your model. Example for sklearn-style model:
-    # import pandas as pd
-    # features = ["rainfall_mm", "humidity", "temperature_c", "population_density", "sanitation_score"]
-    # X = pd.DataFrame(records)[features]
-    # return _model.predict(X).astype(int).tolist()
-    return [0] * len(records)
+    feature_cols = _features or [
+        "rainfall_mm",
+        "humidity",
+        "temperature_c",
+        "population_density",
+        "sanitation_score",
+    ]
+    df = pd.DataFrame(records)
+    # Only keep columns the model knows about; missing columns become NaN.
+    X = df.reindex(columns=feature_cols)
+    preds = _model.predict(X)
+    return [int(p) for p in preds]
+
